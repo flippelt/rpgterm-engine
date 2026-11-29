@@ -408,6 +408,7 @@ const COMMANDS = {
       if (n.crackDC != null) parts.push(`DC:${n.crackDC}`)
       if (n.crackable === false) parts.push('nocrack')
       if (n.checkDC != null) parts.push(`checkDC:${n.checkDC}`)
+      if (n.firewall) parts.push(`firewall:${firewallName(n)}${n.saveDC != null ? `/save${n.saveDC}` : ''}`)
       const word = ctx.resolveDecryptTarget?.(p, n) ?? n.decryptTarget
       if (word) parts.push(`decryptWord:${word}`)
       if (n.tracer && ctx.theme.tracer) {
@@ -520,6 +521,18 @@ const COMMANDS = {
           { text: ctx.t('crack.lockedout.hint'), type: 'muted' }
         ]
       }
+    }
+    // A firewall guards the file: it triggers on the attack and asks for a
+    // saving throw first (until the player beats it once). The host resolves
+    // the save and, on a success, carries on with the crack. Hosts without a
+    // firewall prompt skip straight to the crack.
+    if (firewallPending(ctx, path, node)) {
+      ctx.openFirewallPrompt(path, node)
+      return [
+        { text: ctx.t('firewall.triggered', { path, name: firewallName(node) }), type: 'err' }
+      ]
+    }
+    if (node.crackDC != null) {
       ctx.openCrackPrompt?.(path, node)
       return [
         { text: ctx.t('crack.protected', { path }), type: 'muted' }
@@ -644,6 +657,28 @@ export function buildUnlockExtras(theme, path, node, t = makeT('en')) {
   ]
 }
 
+// Firewalls. A file's `firewall:` names the program guarding it (`true` for
+// an unnamed one); with a `saveDC` it asks for a saving throw on `crack`.
+// On a failed save the action fails and `firewallEffect` applies:
+//   alert (default) — just the failure; the next attempt triggers it again
+//   lockout         — brute force is locked out (password required)
+//   trace           — arms the theme's tracer
+export function firewallName(node) {
+  if (!node?.firewall) return null
+  return node.firewall === true ? 'FIREWALL' : String(node.firewall)
+}
+
+export function firewallPending(ctx, path, node) {
+  return !!(node?.firewall && node.saveDC != null && typeof ctx.openFirewallPrompt === 'function'
+    && !ctx.firewallPassed?.has(path))
+}
+
+export const FIREWALL_EFFECTS = ['alert', 'lockout', 'trace']
+
+export function firewallEffect(node) {
+  return FIREWALL_EFFECTS.includes(node?.firewallEffect) ? node.firewallEffect : 'alert'
+}
+
 // Render a `check` scan. `tier` scales detail with the scan roll:
 //   precise   — full posture (window, and DC/penalty/pwd in GM mode)
 //   ambiguous — hedged: "possible monitoring?", no fine numbers
@@ -695,6 +730,11 @@ export function buildCheckLines(theme, path, node, { tier = 'precise', locked = 
   }
 
   // precise
+  if (node.firewall) {
+    const dc = gm && node.saveDC != null ? ` (save DC ${node.saveDC})` : ''
+    out.push({ text: t('scan.firewall', { name: firewallName(node), dc }), type: 'err' })
+    if (node.saveLabel) out.push({ text: t('scan.firewall.roll', { label: node.saveLabel }), type: 'muted' })
+  }
   if (watched) {
     const secs = node.tracerSeconds ?? theme.tracer.seconds ?? 30
     out.push({ text: t('scan.surv.window', { label, secs }), type: 'err' })

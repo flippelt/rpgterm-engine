@@ -24,7 +24,11 @@ export {
   buildCheckLines,
   buildCrackLines,
   buildDecryptLines,
-  buildUnlockExtras
+  buildUnlockExtras,
+  firewallName,
+  firewallPending,
+  firewallEffect,
+  FIREWALL_EFFECTS
 } from './engine/commands.js'
 export {
   parseFrontMatter,

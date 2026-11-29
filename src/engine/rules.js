@@ -8,12 +8,14 @@
 // scenarios are untouched.
 //
 // Profile shape:
-//   { id, name, actions: { crack?: Action, check?: Action } }
+//   { id, name, actions: { crack?: Action, check?: Action, save?: Action } }
 //   Action = { key, dcs: { [level]: number }, label: string | { [lang]: string } }
 // `key` is the front-matter key (or scenario `rules` default, for locked files)
 // holding the level; `dcs` maps a level to its DC (numeric levels such as a
 // caliber are looked up as strings). Hosts register more profiles with
 // registerRules() — e.g. a private one for a commercial system.
+// `save` is the saving throw against a firewall guarding the file: it only
+// applies to files that declare `firewall:` (→ `saveDC`, `saveLabel`).
 
 // d20 Modern (MSRD, OGL 1.0a): Computer Use — Defeat Computer Security, DC by
 // the level of the security program defending the system. Find File / Locate
@@ -33,7 +35,11 @@ const D20_MODERN = {
   }
 }
 
-const ACTION_FIELDS = { crack: ['crackDC', 'crackLabel'], check: ['checkDC', 'checkLabel'] }
+const ACTION_FIELDS = {
+  crack: ['crackDC', 'crackLabel'],
+  check: ['checkDC', 'checkLabel'],
+  save: ['saveDC', 'saveLabel']
+}
 
 const registry = new Map([[D20_MODERN.id, D20_MODERN]])
 
@@ -70,6 +76,7 @@ export function resolveRules(rules, node, lang = 'en') {
   if (!profile || node?.type !== 'file') return {}
   const out = {}
   for (const [action, spec] of Object.entries(profile.actions)) {
+    if (action === 'save' && !node.firewall) continue
     const [dcField, labelField] = ACTION_FIELDS[action]
     const level = node[spec.key] ?? (node.locked ? rules[spec.key] : undefined)
     const dc = level != null ? spec.dcs?.[String(level)] : undefined
