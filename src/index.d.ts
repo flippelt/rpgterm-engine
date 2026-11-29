@@ -48,6 +48,35 @@ export function effTracer(
 ): { seconds: number; penalty: number; startAfter: number; nocrackSeconds: number }
 export function scanTier(roll: number, dc: number, misleads?: boolean): 'precise' | 'ambiguous' | 'fail' | 'false'
 
+// --- rules profiles ---
+export interface RulesAction {
+  /** Front-matter key (or scenario `rules` default for locked files) holding the level. */
+  key: string
+  /** Level → DC. Numeric levels (e.g. a caliber) are looked up as strings. */
+  dcs: Record<string, number>
+  /** Roll label shown to the player, plain or per language. */
+  label: string | Record<string, string>
+}
+export interface RulesProfile {
+  id: string
+  name?: string
+  actions: { crack?: RulesAction; check?: RulesAction }
+}
+/** Scenario `rules` block: the profile id plus default levels for locked files. */
+export interface ScenarioRules {
+  system: string
+  [key: string]: unknown
+}
+export function registerRules(profile: RulesProfile): RulesProfile
+export function getRules(id: string | null | undefined): RulesProfile | null
+export function listRules(): { id: string; name: string }[]
+export function resolveRules(
+  rules: ScenarioRules | null | undefined,
+  node: VfsDir | VfsFile | null | undefined,
+  lang?: string
+): { crackDC?: number; checkDC?: number; crackLabel?: string; checkLabel?: string }
+export function applyRules(fs: Vfs, rules: ScenarioRules | null | undefined, lang?: string): Vfs
+
 // --- wordle / decrypt ---
 export const DEFAULT_WORDS: string[]
 export function wordsFor(lang: string): string[]

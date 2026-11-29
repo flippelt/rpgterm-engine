@@ -155,6 +155,7 @@
   "scan.lowconf": "  [varredura de baixa confiança]",
   "scan.bf.hardened": "  força-bruta: REFORÇADA — senha necessária",
   "scan.bf.check": "  força-bruta: possível — teste de dificuldade{dc}",
+  "scan.bf.roll": "    rolagem: {label}",
   "scan.surv.noisy.maybe": "  vigilância: sinal ruidoso — possível monitoramento?",
   "scan.surv.noisy.none": "  vigilância: sinal ruidoso — inconclusivo",
   "scan.surv.window": "  vigilância: MONITORADO — {label} (janela de {secs}s) na invasão ⚠",

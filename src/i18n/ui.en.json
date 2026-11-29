@@ -155,6 +155,7 @@
   "scan.lowconf": "  [low-confidence scan]",
   "scan.bf.hardened": "  brute-force: HARDENED — password required",
   "scan.bf.check": "  brute-force: possible — difficulty check{dc}",
+  "scan.bf.roll": "    roll: {label}",
   "scan.surv.noisy.maybe": "  surveillance: signal noisy — possible monitoring?",
   "scan.surv.noisy.none": "  surveillance: signal noisy — inconclusive",
   "scan.surv.window": "  surveillance: MONITORED — {label} ({secs}s window) on intrusion ⚠",

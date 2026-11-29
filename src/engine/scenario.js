@@ -18,6 +18,7 @@ import expanse from '../themes/expanse.json'
 import eclipse from '../themes/eclipse.json'
 import { pickWord } from './wordle.js'
 import { validateBundle } from '../schema/validate.js'
+import { applyRules } from './rules.js'
 
 const THEME_LIST = [
   alien, lancer, bladerunner, wh40k, fallout, cyberpunk, dataslate, ibm,
@@ -171,6 +172,7 @@ export function mergeScenario(theme, scenario) {
     tracer: scenario.tracer ?? theme.tracer ?? null,
     dialog: scenario.dialog ?? theme.dialog ?? null,
     checkMisleadsOnFail: scenario.checkMisleadsOnFail ?? theme.checkMisleadsOnFail ?? false,
+    rules: scenario.rules ?? null,
     events: scenario.events ?? {},
     aliases: { ...theme.aliases, ...scenario.aliases },
     locks: { ...theme.locks, ...scenario.locks },
@@ -193,10 +195,12 @@ export function composeTheme(themeId, scenario = {}, lang = 'en') {
   const localized = localizeScenario(scenario ?? {}, lang)
   const device = localized.device ?? ref.device ?? null
   const theme = applyDevice(applyI18n(THEME_REGISTRY[ref.themeId], lang), device, lang)
-  return mergeScenario(theme, {
+  const merged = mergeScenario(theme, {
     ...localized,
     id: localized.id ?? scenario?.id ?? null
   })
+  merged.filesystem = applyRules(merged.filesystem, merged.rules, lang)
+  return merged
 }
 
 // Skin fields a custom bundle may override for a fully bespoke look.
@@ -234,6 +238,7 @@ export function composeCustomScenario(bundle, lang = 'en') {
     lang
   )
   const merged = mergeScenario(theme, scenario)
+  merged.filesystem = applyRules(merged.filesystem, merged.rules, lang)
   const skin = applyI18n(bundle, lang)
   for (const k of SKIN_KEYS) {
     if (skin[k] != null) merged[k] = skin[k]

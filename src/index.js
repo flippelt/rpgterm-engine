@@ -17,6 +17,7 @@ export {
 export { complete } from './engine/complete.js'
 export { renderMarkdown } from './engine/markdown.js'
 export { encodeBundle, decodeBundle, shareUrl } from './engine/share.js'
+export { registerRules, getRules, listRules, resolveRules, applyRules } from './engine/rules.js'
 export {
   runCommand,
   renderFileContent,

@@ -13,6 +13,8 @@
     "crackDC": { "type": "number" },
     "crackAttempts": { "type": "number" },
     "crackTime": { "type": "number" },
+    "crackLabel": { "type": "string", "description": "Roll the player makes to crack (skill and task); set by a rules profile when absent." },
+    "checkLabel": { "type": "string", "description": "Roll the player makes to scan; set by a rules profile when absent." },
     "lockLabel": { "type": "string" },
     "crackFailMessage": { "type": "string" },
     "crackSuccessMessage": { "type": "string" },
