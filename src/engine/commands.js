@@ -681,6 +681,7 @@ export function buildCheckLines(theme, path, node, { tier = 'precise', locked = 
   } else if (node.crackDC != null) {
     const dc = gm ? ` (DC ${node.crackDC})` : ''
     out.push({ text: t('scan.bf.check', { dc }), type: 'muted' })
+    if (node.crackLabel) out.push({ text: t('scan.bf.roll', { label: node.crackLabel }), type: 'muted' })
   } else {
     out.push({ text: t('scan.bf.possible'), type: 'muted' })
   }

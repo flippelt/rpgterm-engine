@@ -41,6 +41,15 @@
       "additionalProperties": { "$ref": "#/$defs/lines" }
     },
     "checkMisleadsOnFail": { "type": "boolean" },
+    "rules": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["system"],
+      "properties": {
+        "system": { "type": "string", "minLength": 1, "description": "Rules profile id (built-in: d20modern; hosts may registerRules() more)." }
+      },
+      "description": "Describe difficulty in a game system's terms. Other keys are default levels for locked files (e.g. security: average); a file's own front-matter key and explicit crackDC/checkDC win."
+    },
     "files": {
       "type": "object",
       "additionalProperties": { "type": "string" },

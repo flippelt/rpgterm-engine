@@ -27,6 +27,7 @@ npm install rpgterm-engine
 - **Interpretador de comandos** (`runCommand`, `complete`) — ls/cd/cat/crack/decrypt/unlock/check…
 - **Mecânicas**: crack (força bruta / DC), tracer & recon (`effTracer`, `scanTier`), decrypt estilo Wordle (`scoreGuess`, `pickWord`, `isWin`, `rollLuck`)
 - **Cenários** (`parseFrontMatter`, `composeTheme`, `composeCustomScenario`, `resolveThemeRef`, `applyDevice`) + 10 universos no seletor (`THEMES`) e o alias `dataslate` (dispositivo do Império) em `THEME_REGISTRY`. Universos: `alien`, `lancer`, `br`, `wh40k` (dispositivos `cogitator` / `dataslate`), `fallout`, `cprd`, `ibm`, `paranoia`, `expanse`, `eclipse`.
+- **Perfis de regras** (`registerRules`, `getRules`, `listRules`, `resolveRules`, `applyRules`) — dificuldade descrita nos termos de um sistema de jogo; embutido: `d20modern`
 - **Schema** (`src/schema/scenario.schema.json`, `src/schema/frontmatter.schema.json`, `validateBundle`) — contrato compartilhado com o terminal e o scenario-forge
 - **Markdown → linhas** (`renderMarkdown`)
 - **Compartilhamento** (`encodeBundle`, `decodeBundle`, `shareUrl`)
@@ -89,6 +90,35 @@ validateFrontMatter({ locked: true, crackDC: 12 })
 `composeCustomScenario` valida o bundle contra o schema antes de montar o
 tema. Campos extra são permitidos (round-trip de ferramentas); tipos errados
 não.
+
+### Perfis de regras
+
+Um cenário pode descrever a dificuldade nos termos de um sistema em vez de
+números soltos. O perfil converte para os campos que o terminal já entende
+(`crackDC`, `checkDC`) e acrescenta o rótulo da rolagem (`crackLabel`,
+`checkLabel`), mostrado no `check`:
+
+```json
+{ "rules": { "system": "d20modern", "security": "average" } }
+```
+
+```text
+---
+locked: true
+security: exceptional
+---
+```
+
+- O padrão do bloco `rules` vale para arquivos `locked` sem nível próprio; o
+  front-matter do arquivo vence, e um `crackDC`/`checkDC` explícito vence tudo.
+- **`d20modern`** (MSRD, OGL 1.0a): Computer Use — Defeat Computer Security,
+  `security: minimum | average | exceptional | maximum` → CD 20 / 25 / 35 / 40.
+  Find File / Locate Target (CD por tamanho da rede) fica para quando for
+  conferido no texto do MSRD.
+- Outros sistemas entram pelo host com `registerRules({ id, name, actions: { crack, check } })`
+  — cada ação é `{ key, dcs: { nível: CD }, label }` (níveis numéricos, como
+  um calibre, são procurados como texto). Assim um perfil de sistema comercial
+  fica no repositório privado que o usa.
 
 Hosts que carregam cenários do disco (`import.meta.glob`) devem chamar
 `composeTheme(themeId, loadedScenario, lang)` — o engine aplica i18n, merge
