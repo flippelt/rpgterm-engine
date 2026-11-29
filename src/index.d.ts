@@ -60,7 +60,7 @@ export interface RulesAction {
 export interface RulesProfile {
   id: string
   name?: string
-  actions: { crack?: RulesAction; check?: RulesAction }
+  actions: { crack?: RulesAction; check?: RulesAction; save?: RulesAction }
 }
 /** Scenario `rules` block: the profile id plus default levels for locked files. */
 export interface ScenarioRules {
@@ -74,8 +74,17 @@ export function resolveRules(
   rules: ScenarioRules | null | undefined,
   node: VfsDir | VfsFile | null | undefined,
   lang?: string
-): { crackDC?: number; checkDC?: number; crackLabel?: string; checkLabel?: string }
+): { crackDC?: number; checkDC?: number; saveDC?: number; crackLabel?: string; checkLabel?: string; saveLabel?: string }
 export function applyRules(fs: Vfs, rules: ScenarioRules | null | undefined, lang?: string): Vfs
+
+// --- firewalls ---
+export type FirewallEffect = 'alert' | 'lockout' | 'trace'
+export const FIREWALL_EFFECTS: FirewallEffect[]
+/** The firewall's display name ('FIREWALL' for `firewall: true`), or null. */
+export function firewallName(node: VfsFile | null | undefined): string | null
+/** Does `crack` need a saving throw first (firewall + saveDC, host has openFirewallPrompt, not yet beaten)? */
+export function firewallPending(ctx: Record<string, unknown>, path: string, node: VfsFile | null | undefined): boolean
+export function firewallEffect(node: VfsFile | null | undefined): FirewallEffect
 
 // --- wordle / decrypt ---
 export const DEFAULT_WORDS: string[]

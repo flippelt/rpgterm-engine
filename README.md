@@ -115,10 +115,35 @@ security: exceptional
   `security: minimum | average | exceptional | maximum` → CD 20 / 25 / 35 / 40.
   Find File / Locate Target (CD por tamanho da rede) fica para quando for
   conferido no texto do MSRD.
-- Outros sistemas entram pelo host com `registerRules({ id, name, actions: { crack, check } })`
+- Outros sistemas entram pelo host com `registerRules({ id, name, actions: { crack, check, save } })`
   — cada ação é `{ key, dcs: { nível: CD }, label }` (níveis numéricos, como
   um calibre, são procurados como texto). Assim um perfil de sistema comercial
   fica no repositório privado que o usa.
+
+### Firewalls
+
+Um arquivo pode ser guardado por um firewall que dispara no `crack` e pede um
+teste de resistência antes do ataque:
+
+```text
+---
+locked: true
+crackDC: 15
+firewall: Authorization Policy
+saveDC: 12
+firewallEffect: lockout
+---
+```
+
+- Com `saveDC` (ou a ação `save` de um perfil, que só vale para arquivos com
+  `firewall:`), o `crack` chama `ctx.openFirewallPrompt(path, node)`. O host
+  compara a rolagem: sucesso marca o arquivo em `ctx.firewallPassed` e segue
+  para o crack; falha faz o ataque falhar e aplica `firewallEffect`:
+  `alert` (padrão, nada além da falha), `lockout` (força bruta bloqueada) ou
+  `trace` (arma o rastreador). `firewallMessage` troca o texto da falha.
+- Hosts sem `openFirewallPrompt` ignoram o firewall e vão direto ao crack.
+- O `check` preciso revela o firewall (com a CD do save no Modo Mestre), e a
+  ficha do mestre mostra `firewall:<nome>/save<CD>`.
 
 Hosts que carregam cenários do disco (`import.meta.glob`) devem chamar
 `composeTheme(themeId, loadedScenario, lang)` — o engine aplica i18n, merge
