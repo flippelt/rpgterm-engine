@@ -99,22 +99,23 @@ números soltos. O perfil converte para os campos que o terminal já entende
 `checkLabel`), mostrado no `check`:
 
 ```json
-{ "rules": { "system": "d20modern", "security": "average" } }
+{ "rules": { "system": "d20modern", "security": "average", "site": "small-office" } }
 ```
 
 ```text
 ---
 locked: true
 security: exceptional
+site: large-office
 ---
 ```
 
 - O padrão do bloco `rules` vale para arquivos `locked` sem nível próprio; o
   front-matter do arquivo vence, e um `crackDC`/`checkDC` explícito vence tudo.
 - **`d20modern`** (MSRD, OGL 1.0a): Computer Use — Defeat Computer Security,
-  `security: minimum | average | exceptional | maximum` → CD 20 / 25 / 35 / 40.
-  Find File / Locate Target (CD por tamanho da rede) fica para quando for
-  conferido no texto do MSRD.
+  `security: minimum | average | exceptional | maximum` → CD 20 / 25 / 35 / 40
+  no `crack`; Find File (localizar o arquivo), `site: personal | small-office |
+  large-office | massive-corporate` → CD 10 / 15 / 20 / 25 no `check`.
 - Outros sistemas entram pelo host com `registerRules({ id, name, actions: { crack, check, save } })`
   — cada ação é `{ key, dcs: { nível: CD }, label }` (níveis numéricos, como
   um calibre, são procurados como texto). Assim um perfil de sistema comercial

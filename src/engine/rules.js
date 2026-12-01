@@ -17,9 +17,12 @@
 // `save` is the saving throw against a firewall guarding the file: it only
 // applies to files that declare `firewall:` (→ `saveDC`, `saveLabel`).
 
-// d20 Modern (MSRD, OGL 1.0a): Computer Use — Defeat Computer Security, DC by
-// the level of the security program defending the system. Find File / Locate
-// Target (DC by site size) is left out until verified against the MSRD text.
+// d20 Modern (MSRD, OGL 1.0a): Computer Use.
+//   crack — Defeat Computer Security, DC by the level of the security program
+//           defending the system (`security`).
+//   check — Find File (locate what you're looking for), DC by the size of the
+//           site (`site`): personal 10, small office 15, large office 20,
+//           massive corporate 25.
 const D20_MODERN = {
   id: 'd20modern',
   name: 'd20 Modern',
@@ -30,6 +33,14 @@ const D20_MODERN = {
       label: {
         en: 'Computer Use (Int) — Defeat Computer Security',
         pt: 'Computer Use (Int) — Burlar Segurança'
+      }
+    },
+    check: {
+      key: 'site',
+      dcs: { personal: 10, 'small-office': 15, 'large-office': 20, 'massive-corporate': 25 },
+      label: {
+        en: 'Computer Use (Int) — Find File',
+        pt: 'Computer Use (Int) — Localizar Arquivo'
       }
     }
   }
