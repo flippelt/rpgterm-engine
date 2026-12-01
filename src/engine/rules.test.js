@@ -35,8 +35,33 @@ describe('resolveRules (d20 Modern)', () => {
     expect(resolveRules(D20, { type: 'file', security: 'minimum' }, 'pt').crackLabel)
       .toBe('Computer Use (Int) — Burlar Segurança')
   })
+  it('turns a site size into a Find File check DC and label', () => {
+    const node = { type: 'file', locked: true, site: 'large-office' }
+    expect(resolveRules(D20, node)).toEqual({
+      checkDC: 20,
+      checkLabel: 'Computer Use (Int) — Find File'
+    })
+    expect(resolveRules(D20, node, 'pt').checkLabel).toBe('Computer Use (Int) — Localizar Arquivo')
+  })
+  it('covers every MSRD site size', () => {
+    const dcs = ['personal', 'small-office', 'large-office', 'massive-corporate']
+      .map((site) => resolveRules(D20, { type: 'file', site }).checkDC)
+    expect(dcs).toEqual([10, 15, 20, 25])
+  })
+  it('combines security and site; the scenario default site applies to locked files', () => {
+    const rules = { system: 'd20modern', security: 'average', site: 'personal' }
+    expect(resolveRules(rules, { type: 'file', locked: true, site: 'massive-corporate' })).toEqual({
+      crackDC: 25,
+      crackLabel: 'Computer Use (Int) — Defeat Computer Security',
+      checkDC: 25,
+      checkLabel: 'Computer Use (Int) — Find File'
+    })
+    expect(resolveRules(rules, { type: 'file', locked: true }).checkDC).toBe(10)
+    expect(resolveRules(rules, { type: 'file' })).toEqual({})
+  })
   it('ignores unknown levels, systems, and directories', () => {
     expect(resolveRules(D20, { type: 'file', security: 'paranoid' })).toEqual({})
+    expect(resolveRules(D20, { type: 'file', site: 'galactic' })).toEqual({})
     expect(resolveRules({ system: 'nope' }, { type: 'file', security: 'average' })).toEqual({})
     expect(resolveRules(null, { type: 'file', security: 'average' })).toEqual({})
     expect(resolveRules(D20, { type: 'dir', children: [] })).toEqual({})
@@ -86,7 +111,7 @@ describe('composeCustomScenario with rules', () => {
     theme: 'ibm',
     rules: { system: 'd20modern', security: 'average' },
     files: {
-      'vault.dat': '---\nlocked: true\nsecurity: exceptional\n---\nsecret',
+      'vault.dat': '---\nlocked: true\nsecurity: exceptional\nsite: large-office\n---\nsecret',
       'mail.txt': '---\nlocked: true\n---\nnote',
       'readme.txt': 'open'
     }
@@ -95,6 +120,8 @@ describe('composeCustomScenario with rules', () => {
     const theme = composeCustomScenario(bundle)
     expect(theme.rules).toEqual({ system: 'd20modern', security: 'average' })
     expect(theme.filesystem['/vault.dat'].crackDC).toBe(35)
+    expect(theme.filesystem['/vault.dat'].checkDC).toBe(20)
+    expect(theme.filesystem['/mail.txt'].checkDC).toBeUndefined()
     expect(theme.filesystem['/mail.txt'].crackDC).toBe(25)
     expect(theme.filesystem['/readme.txt'].crackDC).toBeUndefined()
   })
